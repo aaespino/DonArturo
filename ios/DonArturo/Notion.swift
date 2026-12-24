@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 import Security
 
-/// Token de Notion en el llavero del iPhone. Es el mismo de Stats (integración «Widget iPhone»).
+/// Token de Notion en el llavero del dispositivo (este archivo lo comparten la app de iPhone y la de Mac). Es el mismo de Stats (integración «Widget iPhone»).
 enum Llavero {
     private static let base: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
@@ -49,17 +49,23 @@ struct AjustesView: View {
             Form {
                 Section {
                     SecureField("ntn_… o secret_…", text: $token)
+                        #if os(iOS)
                         .textInputAutocapitalization(.never)
+                        #endif
                         .autocorrectionDisabled()
                     Button("Guardar y conectar") { Ajustes.shared.guardar(token) }
                 } header: {
                     Text("Token de Notion")
                 } footer: {
-                    Text("El mismo que usas en Stats: integración «Widget iPhone», en notion.so/my-integrations. Se guarda en el llavero del iPhone.")
+                    Text("El mismo que usas en Stats: integración «Widget iPhone», en notion.so/my-integrations. Se guarda en el llavero de este dispositivo.")
                 }
             }
             .navigationTitle("Comeback Arc")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #else
+            .formStyle(.grouped)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { Ajustes.shared.abierto = false } }
             }
