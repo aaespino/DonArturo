@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>UNED +25 con Don Tomás</title>
-<meta name="claude:search" content="App de estudio tipo Duolingo para la prueba de acceso a la UNED para mayores de 25. Se avanza por un camino de bloques con preguntas tipo test, XP, racha y teoría de cada tema, guiado por Don Tomás, un basset hound mascota. Cubre comentario de texto, lengua castellana, inglés, matemáticas e informática.">
+<title>UNED +25 con Don Arturo</title>
+<meta name="claude:search" content="App de estudio tipo Duolingo para la prueba de acceso a la UNED para mayores de 25. Se avanza por un camino de bloques con preguntas tipo test, XP, racha y teoría de cada tema, guiado por Don Arturo, un basset hound mascota. Cubre comentario de texto, lengua castellana, inglés, matemáticas e informática, con un plan por fases hasta el examen. En el ordenador se ve a dos columnas.">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false,ready(){MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>{document.querySelectorAll('#stage,#shBody,#thBody').forEach(e=>tset(e))})}}};</script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 
@@ -609,6 +609,25 @@ mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .nres li.ko .ni{background:var(--bad-bg);color:var(--bad)}
 @media (prefers-reduced-motion:reduce){.mb,.seg i b,.goal .g-b i{transition:none}}
 </style>
+<style>
+.plan{margin-top:14px;border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--surface);user-select:none}
+.pl-h{display:flex;flex-direction:column}.pl-h small{font-size:12.5px;font-weight:800;color:var(--muted)}.pl-h b{font-size:20px;font-weight:900;line-height:1.2}.pl-h span{font-size:14px;color:var(--muted);font-weight:700}
+.pl-b{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}.pl-b i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.pl-n{display:flex;justify-content:space-between;gap:10px;margin:7px 0 12px;font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}.pl-n b{color:var(--ink)}
+.plan a.b3{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.pl-d{margin-top:14px}.pl-d summary{cursor:pointer;font-size:14px;font-weight:900;color:var(--brand-dk);padding:6px 0}
+.pl-d ol{list-style:none;margin:6px 0 0;padding:0}.pl-d li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:9px 0;border-top:2px solid var(--line);font-size:14px}
+.pl-d li b{font-weight:900}.pl-d li small{font-size:12.5px;color:var(--muted);font-weight:800;white-space:nowrap}.pl-d li span{grid-column:1/-1;color:var(--muted);font-size:13px;font-weight:700}.pl-d li.on b{color:var(--brand-dk)}.pl-d li.ok b{color:var(--ok)}
+.pl-s{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}.pl-s:empty{display:none}.pl-s.mal{color:var(--bad-ink)}.pl-s .linkbtn{font-size:12.5px;padding:0}
+@media (min-width:960px){
+  .hbar .wrap,#homeMain{max-width:1080px}
+  #homeMain{display:grid;grid-template-columns:350px minmax(0,1fr);gap:36px;align-items:start}
+  .side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;padding-bottom:20px;scrollbar-width:thin}
+  .side .mats{flex-wrap:wrap;margin:16px 0 0;padding:6px 0 8px}.side .mats .mat{flex:1 0 30%}
+  .col{padding-top:14px}.col .mcard{margin-top:0}
+  #blockv .wrap{max-width:720px}
+}
+</style>
 <style>.mcard .b3{text-transform:none;letter-spacing:0;font-size:15.5px}</style>
 <style>.metaok{color:var(--flame)!important;font-weight:900!important}</style></head>
 <body>
@@ -659,8 +678,9 @@ const KEY='curi-uned25-v1';
 let PROG={};
 const NATIVO=(typeof window.__PROG__==='object'&&window.__PROG__)?window.__PROG__:null;
 try{PROG=JSON.parse(localStorage.getItem(KEY)||'null')||NATIVO||{}}catch(e){PROG=NATIVO||{}}
-const save=()=>{const j=JSON.stringify(PROG);try{localStorage.setItem(KEY,j)}catch(e){}
+const guarda=()=>{const j=JSON.stringify(PROG);try{localStorage.setItem(KEY,j)}catch(e){}
   try{window.webkit.messageHandlers.progreso.postMessage(j)}catch(e){}};
+const save=()=>{guarda();arcPronto()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtN=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:4});
 /* Acepta coma o punto decimal y puntos de miles: devuelve las lecturas posibles */
@@ -798,9 +818,9 @@ function Escribe(it,c){
 function Info(it,c){ c.querySelector('.ex-body').innerHTML=it.html; return null }
 const R={calc:Calc,clasifica:Clasifica,escribe:Escribe,info:Info};
 
-/* ---------- Don Tomás, la mascota ---------- */
+/* ---------- Don Arturo, la mascota ---------- */
 const FRASES=[
-  '¡Hola! Soy <b>Don Tomás</b>. Vamos a por el acceso a la UNED, sin prisa pero sin pausa.',
+  '¡Hola! Soy <b>Don Arturo</b>. Vamos a por el acceso a la UNED, sin prisa pero sin pausa.',
   'Con un <b>5</b> de media ya estamos dentro. Pero vamos a por más.',
   'Mates: desde septiembre de 2025 «Ninguna de las anteriores» es la buena <b>1 de cada 3</b> veces. Si tu cuenta no sale, márcala sin miedo.',
   'Mates: aunque falles resta 0,30, contestar al azar <b>compensa</b>. Si descartas una, más todavía.',
@@ -813,7 +833,7 @@ const MOOD_POSE={idle:['hola'],happy:['acierto'],cheer:['acierto'],sad:['neutral
 const MOOD_ANIM={idle:'idle',think:'idle',read:'idle',calc:'idle',sleep:'idle',wink:'idle',happy:'happy',streak:'happy',pass:'happy',cheer:'cheer',sad:'sad'};
 function mascota(mood='idle',size=96){
   const pose=pick(MOOD_POSE[mood]||['hola']);
-  return `<span class="curi m-${MOOD_ANIM[mood]||'idle'}" data-pose="${pose}" style="--s:${size}px" role="img" aria-label="Don Tomás, el basset hound"><i class="sd-sh"></i><span class="sd-all"><img src="${POSE[pose]}" alt="" draggable="false"></span></span>`;
+  return `<span class="curi m-${MOOD_ANIM[mood]||'idle'}" data-pose="${pose}" style="--s:${size}px" role="img" aria-label="Don Arturo, el basset hound"><i class="sd-sh"></i><span class="sd-all"><img src="${POSE[pose]}" alt="" draggable="false"></span></span>`;
 }
 function ponPose(sp,mood){ if(!sp) return; const pose=pick(MOOD_POSE[mood]||['hola']); sp.dataset.pose=pose; sp.querySelector('img').src=POSE[pose];
   sp.classList.remove('m-idle','m-happy','m-cheer','m-sad','m-poke'); void sp.offsetWidth; sp.classList.add('m-'+(MOOD_ANIM[mood]||'idle')) }
@@ -878,8 +898,8 @@ const hechas=()=>Array.isArray(PROG._hechas)?PROG._hechas:[];
 const unidadDe=n=>UNITS.findIndex(u=>u.b.includes(n));
 const bHechos=()=>Array.isArray(PROG._bhechos)?PROG._bhechos:[];
 const marcado=n=>hechas().includes(unidadDe(n))||bHechos().includes(n);
-function toggleBloque(n){ const h=bHechos().slice(); const k=h.indexOf(n); if(k>=0) h.splice(k,1); else h.push(n); PROG._bhechos=h; save(); SND.tap(); haptic(k>=0?'light':'success'); renderHome() }
-function toggleUnidad(i){ const h=hechas().slice(); const k=h.indexOf(i); if(k>=0) h.splice(k,1); else h.push(i); PROG._hechas=h; save(); SND.tap(); haptic(k>=0?'light':'success'); renderHome() }
+function toggleBloque(n){ const h=bHechos().slice(); const k=h.indexOf(n); if(k>=0) h.splice(k,1); else h.push(n); PROG._bhechos=h; PROG._t=Date.now(); save(); SND.tap(); haptic(k>=0?'light':'success'); renderHome() }
+function toggleUnidad(i){ const h=hechas().slice(); const k=h.indexOf(i); if(k>=0) h.splice(k,1); else h.push(i); PROG._hechas=h; PROG._t=Date.now(); save(); SND.tap(); haptic(k>=0?'light':'success'); renderHome() }
 function curBlock(){ const f=B.find(b=>{const s=bStats(b);return s.ok<s.tot&&!marcado(b.n)}); return f?f.n:B.length }
 const cuadLink=(u,cls)=>`<a class="${cls}" href="${CUAD[u.k]}" target="_blank" rel="noopener">${IC.doc}${esc(u.cuad)}</a>`;
 /* ---------- Inicio v2: burbujas de materia, línea de temas, test de nivel, vídeos ---------- */
@@ -888,8 +908,9 @@ const bDone=n=>{const s=bStats(B[n-1]);return marcado(n)||s.ok===s.tot};
 function gruposDe(ui){ const gs=[]; UNITS[ui].b.forEach(n=>{const g=B[n-1].g; let x=gs.find(y=>y.id===g); if(!x){x={id:g,b:[]};gs.push(x)} x.b.push(n)}); return gs }
 function uStats(ui){ const u=UNITS[ui], gs=gruposDe(ui); return {done:u.b.filter(bDone).length,tot:u.b.length,gs,gd:gs.filter(g=>g.b.every(bDone)).length} }
 function curIn(ui){ const u=UNITS[ui]; return u.b.find(n=>!bDone(n))||u.b[0] }
+const hoyB=()=>PROG._dia&&PROG._dia.d===hoy()&&Array.isArray(PROG._dia.b)?PROG._dia.b:[];
 const hoyN=()=>PROG._dia&&PROG._dia.d===hoy()?PROG._dia.n:0;
-const META=2;
+const META=3; /* una sesión del plan: 3 bloques */
 function miniRing(f,full){ const r=28.5,C=2*Math.PI*r; return `<svg class="mr" viewBox="0 0 64 64"><circle class="rb" cx="32" cy="32" r="${r}"/><circle class="rf${full?' full':''}" cx="32" cy="32" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg>` }
 function nodeHtml(n,ui,cb,z){
   const u=UNITS[ui], bl=B[n-1], st=bStats(bl), mk=marcado(n), done=st.ok===st.tot||mk, cur=n===cb&&!mk, frac=mk?1:(st.tot?st.ok/st.tot:0);
@@ -920,13 +941,14 @@ function renderHome(){
   const saludo=(()=>{
     if(!okAll&&!bHechos().length) return `${FRASES[0]} ¿Empezamos con un <b>test de nivel</b>? Así me salto lo que ya sabes.`;
     if(hn>=META) return r>1?`¡${r} días seguidos y objetivo de hoy cumplido! Lo que hagas ahora es extra.`:'¡Objetivo de hoy cumplido! Lo que hagas ahora es extra.';
-    if(practicadoHoy()) return `Llevas ${hn} de ${META} bloques hoy. ¡Uno más y listo!`;
+    if(practicadoHoy()) return `Llevas ${hn} de ${META} bloques hoy. ${META-hn===1?'¡Uno más y listo!':'¡Vamos a por el siguiente!'}`;
     return pick(FRASES.slice(1)); })();
   const keep=($('homeMain').querySelector('.mats')||{}).scrollLeft||0;
-  let h=`<div class="greet" id="greet">${mascota(hn>=META?'streak':practicadoHoy()?'happy':!r&&bHechos().length?'sleep':'idle',100)}<div class="speech" id="speech">${saludo}</div></div>
+  let h=`<div class="side"><div class="greet" id="greet">${mascota(hn>=META?'streak':practicadoHoy()?'happy':!r&&bHechos().length?'sleep':'idle',100)}<div class="speech" id="speech">${saludo}</div></div>
     <div class="goal${hn>=META?' met':''}"><span class="g-ic">${IC.fire}</span><div class="g-t"><b>Objetivo de hoy</b><div class="g-b"><i style="width:${Math.min(hn,META)/META*100}%"></i></div></div><span class="g-n">${Math.min(hn,META)}/${META}</span></div>
+    ${planHtml()}
     <div class="mats" role="tablist" aria-label="Materias">${UNITS.map((x,i)=>{const st=uStats(i),f=st.done/st.tot;
-      return `<button class="mat${i===mi?' on':''}" type="button" role="tab" aria-selected="${i===mi}" data-mat="${i}" style="--mc:${x.c};--md:${x.dk}"><span class="mb">${miniRing(f,f===1)}<span class="mg">${GLY[x.k]}</span></span><span class="ml">${esc(x.sh)}</span><span class="mp">${Math.round(f*100)}%</span></button>`}).join('')}</div>
+      return `<button class="mat${i===mi?' on':''}" type="button" role="tab" aria-selected="${i===mi}" data-mat="${i}" style="--mc:${x.c};--md:${x.dk}"><span class="mb">${miniRing(f,f===1)}<span class="mg">${GLY[x.k]}</span></span><span class="ml">${esc(x.sh)}</span><span class="mp">${Math.round(f*100)}%</span></button>`}).join('')}</div></div><div class="col">
     <section class="mcard" style="--mc:${u.c};--md:${u.dk}">
       <div class="mc-h"><div><small>${esc(u.t)}</small><h2>${esc(u.d)}</h2></div><span class="mc-p">${Math.round(us.done/us.tot*100)}<i>%</i></span></div>
       <div class="seg" aria-label="${us.gd} de ${us.gs.length} temas dominados">${us.gs.map(g=>{const f=g.b.filter(bDone).length/g.b.length;return `<i class="${f===1?'f':''}" title="${esc(GROUPS[g.id].n)}"><b style="width:${f*100}%"></b></i>`}).join('')}</div>
@@ -944,9 +966,11 @@ function renderHome(){
   const um=hechas().includes(mi);
   h+=`<div class="foot"><button class="linkbtn" type="button" data-unit="${mi}">${um?'Desmarcar la materia':'Marcar toda la materia como sabida'}</button></div>
     <div class="totline"><div class="tb"><i style="width:${okAll/ALL.length*100}%"></i></div><span>${okAll}/${ALL.length} preguntas</span></div>
-    <p class="foot-note">Prueba de acceso a la UNED para mayores de 25. Las preguntas doradas salen de convocatorias reales. Los vídeos abren una búsqueda en YouTube.</p><div class="foot"><button class="linkbtn" id="resetAll" type="button">Borrar mi progreso</button></div>`;
+    <p class="foot-note">Prueba de acceso a la UNED para mayores de 25. Las preguntas doradas salen de convocatorias reales. Los vídeos abren una búsqueda en YouTube.</p><div class="foot"><button class="linkbtn" id="resetAll" type="button">Borrar mi progreso</button>${INST?'<button class="linkbtn" id="instMac" type="button">Instalar en el Mac</button>':''}</div></div>`;
   $('homeMain').innerHTML=h;
-  const mats=$('homeMain').querySelector('.mats'); mats.scrollLeft=keep;
+  const mats=$('homeMain').querySelector('.mats'); mats.scrollLeft=keep; arcPinta();
+  const im=$('instMac'); if(im) im.onclick=()=>INST&&INST();
+  const pb=$('homeMain').querySelector('[data-plan]'); if(pb) pb.onclick=()=>{SND.tap();haptic('light');location.hash=pb.dataset.plan};
   const M=$('homeMain');
   M.querySelectorAll('[data-mat]').forEach(x=>x.onclick=()=>{ PROG._mat=+x.dataset.mat; save(); SND.tap(); haptic('light'); renderHome();
     const on=$('homeMain').querySelector('.mat.on'); on&&on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}) });
@@ -962,7 +986,7 @@ function renderHome(){
     if(open){pop.hidden=false;x.parentElement.classList.add('open');x.setAttribute('aria-expanded','true')} SND.tap(); haptic('light') });
   const ra=$('resetAll');
   ra.onclick=()=>{ if(!ra.classList.contains('armed')){ra.classList.add('armed');ra.textContent='¿Seguro? Pulsa otra vez para borrarlo todo';setTimeout(()=>{if(ra.isConnected){ra.classList.remove('armed');ra.textContent='Borrar mi progreso'}},4000);return}
-    const m=PROG._mute; PROG={}; if(m) PROG._mute=m; save(); renderHome() };
+    const m=PROG._mute; PROG={_ep:(PROG._ep||0)+1,_t:Date.now()}; if(m) PROG._mute=m; save(); renderHome() };
 }
 function openVideos(gid){
   const G=GROUPS[gid]; if(!G) return;
@@ -973,6 +997,140 @@ function openVideos(gid){
   $('thClose').onclick=closeTheory; thSheet.querySelector('.wrap').scrollTop=0;
   overlay.classList.add('show'); thSheet.classList.add('show'); haptic('light');
 }
+
+/* ---------- El plan hasta el examen ---------- */
+/* Mismas fases y fechas que «Boss Quest · UNED» en el Comeback Arc y que Uned.swift en Stats */
+const SIMULACROS='https://claude.ai/artifact/MtDDFiQzqHEtrM9eKKZcE6';
+const uB=k=>UNITS.find(u=>u.k===k).b;
+const PLAN=[
+  {n:'Colocación',a:'2026-12-28',z:'2027-01-03',q:'Un test de nivel por materia',b:[]},
+  {n:'Base',a:'2027-01-04',z:'2027-02-07',q:'Mates desde cero, Informática y Elegir el tema',b:[...uB('mb'),...uB('in'),...uB('co').filter(n=>B[n-1].g==='tema')]},
+  {n:'Temario',a:'2027-02-08',z:'2027-03-21',q:'Matemáticas y Lengua',b:[...uB('ma'),...uB('le')]},
+  {n:'Remate',a:'2027-03-22',z:'2027-05-02',q:'Inglés y comentarios completos',b:[...uB('en'),...uB('co').filter(n=>B[n-1].g!=='tema')]},
+  {n:'Simulacros',a:'2027-05-03',z:'2027-05-23',q:'Los 5 exámenes con reloj, cada semana',b:[]}
+];
+const SEMANA=12;
+const dDe=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const corta=k=>dDe(k).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','');
+const faseHoy=()=>{const h=hoy(); let i=-1; PLAN.forEach((p,k)=>{if(h>=p.a)i=k}); return i};
+const nivs=()=>Array.isArray(PROG._niv)?PROG._niv:[];
+function faseAv(i){ const p=PLAN[i]; if(p.b.length) return [p.b.filter(bDone).length,p.b.length]; return i===0?[nivs().length,UNITS.length]:null }
+/* Bloques por día (para la semana y para el Comeback Arc) */
+const LOG=()=>PROG._log&&typeof PROG._log==='object'?PROG._log:{};
+const lunes=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dkey(d)};
+const semN=()=>{const l=lunes();return Object.entries(LOG()).reduce((a,[k,n])=>a+(k>=l&&k<=hoy()?n:0),0)};
+/* Lo siguiente del plan: lunes y miércoles, mates primero; el resto de días, lo demás */
+function sigPlan(){
+  const f=faseHoy();
+  if(f<=0){ const ui=UNITS.findIndex((u,i)=>!nivs().includes(i)&&!bHechos().some(n=>u.b.includes(n))&&!nivs().includes(i)); if(ui>=0) return '#n'+ui }
+  const p=PLAN.slice(0,Math.max(f,1)+1).flatMap(x=>x.b).filter(n=>!bDone(n)); if(!p.length) return null;
+  const mate=n=>['mb','ma'].includes(UNITS[unidadDe(n)].k), hoyM=[1,3].includes(new Date().getDay());
+  return '#b'+(p.find(n=>mate(n)===hoyM)||p[0]);
+}
+function planHtml(){
+  const f=faseHoy(), i=Math.max(f,0), p=PLAN[i], av=faseAv(i), n=semN(), sg=sigPlan(), dx=diasExamen();
+  const cab=dx<=0?'Semana de exámenes':f<0?`Empieza el ${corta(p.a)}`:`Hasta el ${corta(p.z)}`;
+  return `<section class="plan" id="plan"><div class="pl-h"><small>Fase ${i} de ${PLAN.length-1} · ${cab}</small><b>${esc(p.n)}</b><span>${esc(p.q)}</span></div>
+    ${av?`<div class="pl-b"><i style="width:${av[0]/av[1]*100}%"></i></div><p class="pl-n"><span>${av[0]}/${av[1]} ${i?'bloques':'materias'}</span><span>Esta semana <b>${n}/${SEMANA}</b></span></p>`:`<p class="pl-n"><span>Esta semana <b>${n}/${SEMANA}</b></span></p>`}
+    ${i===4?`<a class="b3 wide" href="${SIMULACROS}" target="_blank" rel="noopener">Abrir simulacros</a>`:sg?`<button class="b3 wide" type="button" data-plan="${sg}">Seguir el plan</button>`:''}
+    <details class="pl-d"><summary>Ver el plan entero</summary><ol>${PLAN.map((x,k)=>{const a=faseAv(k),ok=a&&a[0]===a[1];return `<li class="${k===i&&f>=0?'on':''}${ok?' ok':''}"><b>${k}. ${esc(x.n)}</b><small>${corta(x.a)} – ${corta(x.z)}${a?` · ${a[0]}/${a[1]}`:''}</small><span>${esc(x.q)}</span></li>`}).join('')}
+      <li><b>Matrícula</b><small>1 feb – 10 mar</small><span>Prueba libre, solo por internet. Sin esto no hay examen.</span></li>
+      <li><b>Examen</b><small>24 – 28 may</small><span>Mínimo un 4 en cada fase y un 5 de media.</span></li></ol></details>
+    <p class="pl-s" id="arcEst"></p></section>`;
+}
+
+/* ---------- Copia compacta del progreso: Mac y móvil van a la par ---------- */
+const aBits=(l,f)=>{const u=new Uint8Array(Math.ceil(l.length/8));l.forEach((x,i)=>{if(f(x))u[i>>3]|=1<<(i&7)});return btoa(String.fromCharCode(...u))};
+const deBits=(s,l)=>{const t=atob(s||'');return l.filter((x,i)=>(t.charCodeAt(i>>3)||0)>>(i&7)&1)};
+const D0=new Date(2026,11,1), nDia=k=>Math.round((dDe(k)-D0)/864e5), deDia=n=>{const d=new Date(D0);d.setDate(d.getDate()+n);return dkey(d)};
+function copia(){ const h=hoy();
+  return JSON.stringify({v:1,n:ALL.length,e:PROG._ep||0,t:PROG._t||0,ok:aBits(ALL,x=>PROG[x.id]==='ok'),bh:aBits(B,b=>bHechos().includes(b.n)),h:hechas(),nv:nivs(),d:hoyB().length?h:'',b:hoyB(),r:(PROG._dias||[]).map(nDia).filter(n=>n>nDia(h)-150).sort((a,b)=>a-b)}) }
+/* Junta lo de otro dispositivo con lo de aquí: nunca se pierde un acierto */
+function juntar(txt){
+  let r; try{r=JSON.parse(txt)}catch(e){return} if(!r||r.v!==1) return;
+  const ep=PROG._ep||0; if((r.e||0)<ep) return;
+  if((r.e||0)>ep){ const m=PROG._mute; PROG={_ep:r.e}; if(m) PROG._mute=m }
+  if(r.n===ALL.length) deBits(r.ok,ALL).forEach(x=>{PROG[x.id]='ok'});
+  if((r.t||0)>(PROG._t||0)){ PROG._t=r.t; PROG._bhechos=deBits(r.bh,B).map(b=>b.n); PROG._hechas=Array.isArray(r.h)?r.h:[] }
+  PROG._niv=[...new Set([...nivs(),...(r.nv||[])])];
+  PROG._dias=[...new Set([...(PROG._dias||[]),...(r.r||[]).map(deDia)])].sort();
+  if(r.d===hoy()){ const b=[...new Set([...hoyB(),...(r.b||[])])]; if(b.length){PROG._dia={d:hoy(),b,n:b.length};PROG._log={...LOG(),[hoy()]:Math.max(b.length,LOG()[hoy()]||0)}} }
+}
+
+/* ---------- Comeback Arc (Notion · 📅 Registro diario) ---------- */
+/* Dos caminos al mismo sitio: el conector de Notion en Claude (Mac y web) o la app del iPhone */
+const DS='collection://60fac1ae-96df-4bcc-8c5e-d0fd1071f2ee';
+function porClaude(m){
+  const call=async(t,a)=>{const r=await m.callTool('Notion',t,a); return typeof r.payload==='string'?JSON.parse(r.payload):r.payload};
+  const fecha=(op,v)=>({type:'property',property:'Fecha',propertyType:'date',operator:op,value:{type:'exact',value:v}});
+  const filas=(filters,limit)=>call('notion-query-data-sources',{data:{mode:'rows',data_source_url:DS,filter:{type:'group',operator:'and',filters},sort:[{property:'Fecha',direction:'descending'}],limit,filter_properties:['Fecha','UNED bloques','UNED progreso']}});
+  return {
+    async leer(desde,hasta){
+      const [a,b]=await Promise.all([filas([fecha('date_is_on_or_after',desde),fecha('date_is_on_or_before',hasta)],100),
+        filas([fecha('date_is_on_or_before',hasta),{type:'property',property:'UNED progreso',propertyType:'text',operator:'is_not_empty'}],1)]);
+      if(!Array.isArray(a&&a.results)||!Array.isArray(b&&b.results)) throw new Error('respuesta');
+      const dias={}; a.results.forEach(r=>{const k=String(r['date:Fecha:start']||'').slice(0,10); if(k) dias[k]={id:r.url,n:r['UNED bloques']||0}});
+      return {dias,copia:(b.results[0]||{})['UNED progreso']||null};
+    },
+    async escribir(k,id,v){
+      const p={'UNED bloques':v.n,'UNED total':v.tot}; if(v.n>=META) p.UNED='__YES__'; if(v.copia) p['UNED progreso']=v.copia;
+      if(id) return call('notion-update-page',{page_id:id,command:'update_properties',properties:p});
+      return call('notion-create-pages',{parent:{type:'data_source_id',data_source_id:DS.slice(13)},pages:[{properties:{'Día':k,'date:Fecha:start':k,'date:Fecha:is_datetime':0,...p}}]});
+    }};
+}
+function porApp(h){
+  const call=async o=>{const r=JSON.parse(await h.postMessage(JSON.stringify(o))); if(r.error) throw Object.assign(new Error(r.error),{code:r.error}); return r};
+  return {app:true,leer:(desde,hasta)=>call({op:'leer',desde,hasta}),escribir:(k,id,v)=>call({op:'escribir',dia:k,id:id||null,sesion:v.n>=META,...v}),ajustes:()=>call({op:'ajustes'}).catch(()=>{})};
+}
+let ARC=null, arcT=0, arcVa=false, arcOtra=false, arcMsg='', arcCod='';
+function arcPinta(){ const e=$('arcEst'); if(!e) return; e.textContent=arcMsg; e.className='pl-s'+(arcCod?' mal':'');
+  if(ARC&&ARC.app&&['token','http401','http404'].includes(arcCod)){ const b=document.createElement('button'); b.type='button'; b.className='linkbtn'; b.textContent='Conectar con Notion'; b.onclick=async()=>{await ARC.ajustes();arcSync()}; e.append(' ',b) }
+  else if(ARC&&arcCod){ const b=document.createElement('button'); b.type='button'; b.className='linkbtn'; b.textContent='Reintentar'; b.onclick=()=>arcSync(); e.append(' ',b) } }
+const ARC_ERR={token:'Falta conectar con el Comeback Arc.',http401:'El token de Notion no vale.',http404:'Notion no deja ver el Registro diario.',server_not_connected:'Conecta Notion en Claude para guardar en el Comeback Arc.',consent_required:'Permite usar Notion para guardar en el Comeback Arc.'};
+function arcPronto(ms=15000){ if(!ARC) return; clearTimeout(arcT); arcT=setTimeout(arcSync,ms) }
+async function arcSync(){
+  if(!ARC) return; if(arcVa){arcOtra=true;return} arcVa=true; clearTimeout(arcT); arcMsg='Guardando en el Comeback Arc…'; arcCod=''; arcPinta();
+  try{
+    const h=hoy(), env=()=>PROG._env||{}, l=lunes();
+    const pend0=Object.keys(LOG()).filter(k=>LOG()[k]!==env()[k]&&k<=h).sort();
+    const r=await ARC.leer(pend0[0]&&pend0[0]<l?pend0[0]:l,h);
+    const antes=copia(); if(r.copia) juntar(r.copia);
+    const log={...LOG()}; Object.entries(r.dias).forEach(([k,x])=>{ if(x.n>(log[k]||0)) log[k]=x.n }); PROG._log=log;
+    const cp=copia(), dias=new Set(Object.keys(log).filter(k=>k<=h&&log[k]>((r.dias[k]||{}).n||0)));
+    const vacio=!ALL.some(x=>PROG[x.id]==='ok')&&!bHechos().length&&!hechas().length&&!PROG._ep;
+    if(cp!==r.copia&&!vacio) dias.add(h);
+    const tot=B.filter(b=>bDone(b.n)).length;
+    for(const k of [...dias].sort()) await ARC.escribir(k,(r.dias[k]||{}).id,{n:log[k]||0,tot,copia:k===h?cp:null});
+    PROG._env={...log}; guarda();
+    if(!S&&antes!==cp) renderHome();
+    arcMsg='Comeback Arc al día · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ arcCod=String(e&&e.code||'error'); arcMsg=ARC_ERR[arcCod]||'No se ha podido guardar en el Comeback Arc. Tu progreso sigue aquí.' }
+  arcVa=false; arcPinta(); if(arcOtra){arcOtra=false;arcPronto(1500)}
+}
+(async()=>{
+  const nat=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.notion;
+  if(nat) ARC=porApp(nat);
+  else if(window.claude&&claude.use){ const m=await claude.use('mcp').catch(()=>null); if(m) ARC=porClaude(m) }
+  if(ARC) arcSync();
+})();
+document.addEventListener('visibilitychange',()=>{ if(ARC) document.hidden?arcSync():arcPronto(800) });
+
+/* ---------- App de Mac ---------- */
+let INST=null;
+(async()=>{
+  if(!(window.claude&&claude.use)) return; const d=await claude.use('desktop').catch(()=>null); if(!d) return;
+  if(d.app&&d.app.dock){
+    const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+      x.fillStyle='#2f6fed'; x.beginPath(); x.roundRect(12,12,232,232,54); x.fill(); x.clip(); const k=300/im.height, w=im.width*k; x.drawImage(im,128-w/2,34,w,300);
+      d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{}) }; im.src=POSE.hola;
+    d.window.setOptions({width:1160,height:820,minWidth:420,minHeight:600}).catch(()=>{});
+  } else if(d.install){ const e=await d.install.state().catch(()=>''); if(e==='available'){ INST=()=>d.install.request().then(r=>{if(r==='installed'){INST=null;renderHome()}}).catch(()=>{}); if(!S) renderHome() } }
+})();
+/* Teclado: a–d o 1–4 para elegir, Intro para comprobar y seguir */
+document.addEventListener('keydown',e=>{ if(!S||e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target.matches('input,textarea,select')||thSheet.classList.contains('show')) return;
+  const k=e.key.toLowerCase(), i='1234'.includes(k)&&k.length===1?+k-1:k.length===1?'abcd'.indexOf(k):-1;
+  if(i>=0){ const o=stage.querySelectorAll('.opt')[i]; if(o&&S.phase==='answer'){e.preventDefault();o.click();o.blur()} return }
+  if(e.key==='Enter'&&!e.target.closest('button,a,summary')){ const b=fbSheet.classList.contains('show')?$('shActs').querySelector('.main'):bottomIn.querySelector('.b3:not(.alt):not([disabled])'); if(b){e.preventDefault();b.click()} } });
 
 /* ---------- Test de nivel ---------- */
 function startNivel(ui){
@@ -987,7 +1145,7 @@ function startNivel(ui){
 function finishNivel(){
   pbar.style.width='100%';
   const known=S.gs.filter(g=>{const r=S.res[g.id];return r&&r.length&&r.every(Boolean)});
-  const hh=bHechos().slice(); known.forEach(g=>g.b.forEach(n=>{ if(!hh.includes(n)) hh.push(n) })); PROG._bhechos=hh; PROG._mat=S.ui; save();
+  const hh=bHechos().slice(); known.forEach(g=>g.b.forEach(n=>{ if(!hh.includes(n)) hh.push(n) })); PROG._bhechos=hh; PROG._t=Date.now(); PROG._niv=[...new Set([...nivs(),S.ui])]; PROG._mat=S.ui; save();
   const nb=known.reduce((a,g)=>a+g.b.length,0);
   stage.innerHTML=`<div class="done">${mascota(known.length?'cheer':'happy',150)}<h2>${known.length?`¡Ya dominas ${known.length} ${known.length===1?'tema':'temas'}!`:'Empezamos desde la base'}</h2>
     <p>${nb?`He marcado ${nb} ${nb===1?'bloque':'bloques'} como sabidos. El camino empieza donde te hace falta.`:'Ningún tema salió perfecto, así que haremos el camino entero. ¡Sin prisa!'}</p>
@@ -1110,7 +1268,7 @@ function confetti(){
 function finishBlock(){
   if(S.nivel) return finishNivel();
   pbar.style.width='100%';
-  if(bDone(S.n)&&!S.contado){ S.contado=1; PROG._dia={d:hoy(),n:hoyN()+1}; save() }
+  if(bDone(S.n)&&!S.contado){ S.contado=1; if(!hoyB().includes(S.n)){ PROG._dia={d:hoy(),b:[...hoyB(),S.n],n:hoyN()+1}; PROG._log={...LOG(),[hoy()]:Math.max(hoyN(),LOG()[hoy()]||0)} } guarda(); arcSync() }
   const s=bStats(S.b), pct=S.answered?Math.round(S.right/S.answered*100):100, r=racha();
   stage.innerHTML=`<div class="done">${mascota((u=>u.done===u.tot)(uStats(unidadDe(S.n)))?'pass':'cheer',180)}<h2>${s.ok===s.tot?'¡Objetivo logrado!':'¡Sesión terminada!'}</h2><p>${esc(S.b.name)} · ${s.ok}/${s.tot} ejercicios</p>
     <div class="tiles"><div class="tile" style="--tc:var(--gold)"><small>XP</small><b>${IC.bolt}${S.xp}</b></div>
