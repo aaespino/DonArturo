@@ -1060,17 +1060,19 @@ function juntar(txt){
 /* ---------- Comeback Arc (Notion · 📅 Registro diario) ---------- */
 /* Dos caminos al mismo sitio: el conector de Notion en Claude (Mac y web) o la app del iPhone */
 const DS='collection://60fac1ae-96df-4bcc-8c5e-d0fd1071f2ee';
+const V_DIAS='https://app.notion.com/p/72b1f0ebdeab450193ff0c32dbd59750?v=42cdf27fd25c811c9947000c65735de7', V_RESP='https://app.notion.com/p/440df27fd25c8154a6f9cf2df80916dd?v=440df27fd25c8131a918000cc26f4fd1';
 function porClaude(m){
   const call=async(t,a)=>{const r=await m.callTool('Notion',t,a); return typeof r.payload==='string'?JSON.parse(r.payload):r.payload};
-  const fecha=(op,v)=>({type:'property',property:'Fecha',propertyType:'date',operator:op,value:{type:'exact',value:v}});
-  const filas=(filters,limit)=>call('notion-query-data-sources',{data:{mode:'rows',data_source_url:DS,filter:{type:'group',operator:'and',filters},sort:[{property:'Fecha',direction:'descending'}],limit,filter_properties:['Fecha','UNED bloques','UNED progreso']}});
+  /* Por vistas: las consultas directas tienen un cupo por hora en Notion y las vistas no */
+  const vista=async(url,props,n)=>{const p=await call('notion-query-data-sources',{data:{mode:'view',view_url:url,page_size:n,filter_properties:props}}); if(!Array.isArray(p&&p.results)) throw new Error('respuesta'); return p.results};
+  /* El conector devuelve el texto como Markdown, con barras delante de los signos: se quitan */
+  const plano=t=>t?String(t).replace(/<br \/>/g,'\n').replace(/\\([!-\/:-@[-`{-~])/g,'$1'):null;
   return {
     async leer(desde,hasta){
-      const [a,b]=await Promise.all([filas([fecha('date_is_on_or_after',desde),fecha('date_is_on_or_before',hasta)],100),
-        filas([fecha('date_is_on_or_before',hasta),{type:'property',property:'UNED progreso',propertyType:'text',operator:'is_not_empty'}],1)]);
-      if(!Array.isArray(a&&a.results)||!Array.isArray(b&&b.results)) throw new Error('respuesta');
-      const dias={}; a.results.forEach(r=>{const k=String(r['date:Fecha:start']||'').slice(0,10); if(k) dias[k]={id:r.url,n:r['UNED bloques']||0}});
-      return {dias,copia:(b.results[0]||{})['UNED progreso']||null};
+      const dias={}; let cop=null;
+      (await vista(V_DIAS,['Fecha','UNED bloques','UNED progreso'],60)).forEach(r=>{const k=String(r['date:Fecha:start']||'').slice(0,10); if(!k||k>hasta) return;
+        if(k>=desde) dias[k]={id:r.url,n:r['UNED bloques']||0}; if(r['UNED progreso']&&(!cop||k>cop.k)) cop={k,t:plano(r['UNED progreso'])}});
+      return {dias,copia:cop&&cop.t};
     },
     async escribir(k,id,v){
       const p={'UNED bloques':v.n,'UNED total':v.tot}; if(v.n>=META) p.UNED='__YES__'; if(v.copia) p['UNED progreso']=v.copia;
@@ -1078,7 +1080,7 @@ function porClaude(m){
       return call('notion-create-pages',{parent:{type:'data_source_id',data_source_id:DS.slice(13)},pages:[{properties:{'Día':k,'date:Fecha:start':k,'date:Fecha:is_datetime':0,...p}}]});
     },
     async registrar(f,rep){
-      if(rep){ const y=await call('notion-query-data-sources',{data:{mode:'rows',data_source_url:DR,filter:{type:'group',operator:'and',filters:[{type:'property',property:'Clave',propertyType:'text',operator:'string_is',value:{type:'exact',value:f.clave}}]},limit:1,filter_properties:['Clave']}}); if(!Array.isArray(y&&y.results)) throw new Error('respuesta'); if(y.results.length) return }
+      if(rep&&(await vista(V_RESP,['Clave'],100)).some(x=>plano(x.Clave)===f.clave)) return;
       const p={'Sesión':f.sesion,'date:Fecha:start':f.fecha,'date:Fecha:is_datetime':0,Materia:f.materia,Tema:f.tema,Tipo:f.tipo,Aciertos:f.ok,Fallos:f.mal,Falladas:f.falladas,Acertadas:f.acertadas,Clave:f.clave}; if(f.bloque) p.Bloque=f.bloque;
       return call('notion-create-pages',{parent:{type:'data_source_id',data_source_id:DR.slice(13)},pages:[{properties:p}]});
     }};
