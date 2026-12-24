@@ -18,6 +18,8 @@ Al terminar un bloque, Don Arturo escribe en 📅 Registro diario (Notion):
 | `UNED total` | Bloques dominados, de 182 |
 | `UNED progreso` | Copia del progreso, para que Mac y móvil vayan a la par |
 
-Stats lee esas columnas. En el Mac se usa el conector de Notion de Claude; en el iPhone, el token de la integración «Widget iPhone», que se pega una vez y queda en el llavero.
+Cada bloque o test guarda además una fila en 📋 UNED · Respuestas, con lo acertado y lo fallado a la primera.
+
+Stats lee las columnas del Registro diario. En el Mac se usa el conector de Notion de Claude; en el iPhone, el token de la integración «Widget iPhone», que se pega una vez y queda en el llavero.
 
 El progreso se guarda también en el dispositivo (clave `curi-uned25-v1`, con el nombre antiguo para no perder lo hecho).

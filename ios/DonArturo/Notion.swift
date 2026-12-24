@@ -67,9 +67,11 @@ struct AjustesView: View {
     }
 }
 
-/// Lo que la página pide a Notion: leer días y copia del progreso, y escribir un día en «📅 Registro diario».
+/// Lo que la página pide a Notion: leer días y copia del progreso, escribir un día en «📅 Registro diario»
+/// y guardar los aciertos y fallos de cada bloque en «📋 UNED · Respuestas».
 final class PuenteNotion: NSObject, WKScriptMessageHandlerWithReply {
     private static let base = "72b1f0ebdeab450193ff0c32dbd59750"
+    private static let respuestas = "440df27fd25c8154a6f9cf2df80916dd"
 
     private struct Fallo: Error { let codigo: String }
 
@@ -83,6 +85,7 @@ final class PuenteNotion: NSObject, WKScriptMessageHandlerWithReply {
             switch o["op"] as? String {
             case "leer": r = try await leer(desde: o["desde"] as? String ?? "", hasta: o["hasta"] as? String ?? "")
             case "escribir": try await escribir(o)
+            case "registrar": try await registrar(o)
             case "ajustes": await MainActor.run { Ajustes.shared.abierto = true }
             default: throw Fallo(codigo: "peticion")
             }
@@ -162,5 +165,34 @@ final class PuenteNotion: NSObject, WKScriptMessageHandlerWithReply {
             p["Fecha"] = ["date": ["start": dia]]
             _ = try await pedir("pages", "POST", ["parent": ["database_id": Self.base], "properties": p])
         }
+    }
+
+    /// Una fila por bloque o test. `rep`: ya se intentó antes, así que primero mira si llegó a guardarse
+    private func registrar(_ o: [String: Any]) async throws {
+        func t(_ k: String) -> String { o[k] as? String ?? "" }
+        func texto(_ k: String) -> [String: Any] {
+            let v = t(k)
+            let trozos: [[String: Any]] = v.isEmpty ? [] : [["text": ["content": v]]]
+            return ["rich_text": trozos]
+        }
+        if o["rep"] as? Bool == true {
+            let filtro: [String: Any] = ["property": "Clave", "rich_text": ["equals": t("clave")]]
+            let r = try await pedir("databases/\(Self.respuestas)/query", "POST", ["page_size": 1, "filter": filtro])
+            if let hay = r["results"] as? [[String: Any]], !hay.isEmpty { return }
+        }
+        var p: [String: Any] = [
+            "Sesión": ["title": [["text": ["content": t("sesion")]]]],
+            "Fecha": ["date": ["start": t("fecha")]],
+            "Materia": ["select": ["name": t("materia")]],
+            "Tipo": ["select": ["name": t("tipo")]],
+            "Aciertos": ["number": o["ok"] as? Int ?? 0],
+            "Fallos": ["number": o["mal"] as? Int ?? 0],
+        ]
+        p["Tema"] = texto("tema")
+        p["Falladas"] = texto("falladas")
+        p["Acertadas"] = texto("acertadas")
+        p["Clave"] = texto("clave")
+        if let n = o["bloque"] as? Int { p["Bloque"] = ["number": n] }
+        _ = try await pedir("pages", "POST", ["parent": ["database_id": Self.respuestas], "properties": p])
     }
 }

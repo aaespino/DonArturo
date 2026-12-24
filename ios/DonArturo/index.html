@@ -986,7 +986,7 @@ function renderHome(){
     if(open){pop.hidden=false;x.parentElement.classList.add('open');x.setAttribute('aria-expanded','true')} SND.tap(); haptic('light') });
   const ra=$('resetAll');
   ra.onclick=()=>{ if(!ra.classList.contains('armed')){ra.classList.add('armed');ra.textContent='¿Seguro? Pulsa otra vez para borrarlo todo';setTimeout(()=>{if(ra.isConnected){ra.classList.remove('armed');ra.textContent='Borrar mi progreso'}},4000);return}
-    const m=PROG._mute; PROG={_ep:(PROG._ep||0)+1,_t:Date.now()}; if(m) PROG._mute=m; save(); renderHome() };
+    const m=PROG._mute; PROG={_ep:(PROG._ep||0)+1,_t:Date.now(),_cola:PROG._cola||[]}; if(m) PROG._mute=m; save(); renderHome() };
 }
 function openVideos(gid){
   const G=GROUPS[gid]; if(!G) return;
@@ -1049,7 +1049,7 @@ function copia(){ const h=hoy();
 function juntar(txt){
   let r; try{r=JSON.parse(txt)}catch(e){return} if(!r||r.v!==1) return;
   const ep=PROG._ep||0; if((r.e||0)<ep) return;
-  if((r.e||0)>ep){ const m=PROG._mute; PROG={_ep:r.e}; if(m) PROG._mute=m }
+  if((r.e||0)>ep){ const m=PROG._mute; const cola=PROG._cola; PROG={_ep:r.e}; if(m) PROG._mute=m; if(cola) PROG._cola=cola }
   if(r.n===ALL.length) deBits(r.ok,ALL).forEach(x=>{PROG[x.id]='ok'});
   if((r.t||0)>(PROG._t||0)){ PROG._t=r.t; PROG._bhechos=deBits(r.bh,B).map(b=>b.n); PROG._hechas=Array.isArray(r.h)?r.h:[] }
   PROG._niv=[...new Set([...nivs(),...(r.nv||[])])];
@@ -1076,20 +1076,26 @@ function porClaude(m){
       const p={'UNED bloques':v.n,'UNED total':v.tot}; if(v.n>=META) p.UNED='__YES__'; if(v.copia) p['UNED progreso']=v.copia;
       if(id) return call('notion-update-page',{page_id:id,command:'update_properties',properties:p});
       return call('notion-create-pages',{parent:{type:'data_source_id',data_source_id:DS.slice(13)},pages:[{properties:{'Día':k,'date:Fecha:start':k,'date:Fecha:is_datetime':0,...p}}]});
+    },
+    async registrar(f,rep){
+      if(rep){ const y=await call('notion-query-data-sources',{data:{mode:'rows',data_source_url:DR,filter:{type:'group',operator:'and',filters:[{type:'property',property:'Clave',propertyType:'text',operator:'string_is',value:{type:'exact',value:f.clave}}]},limit:1,filter_properties:['Clave']}}); if(!Array.isArray(y&&y.results)) throw new Error('respuesta'); if(y.results.length) return }
+      const p={'Sesión':f.sesion,'date:Fecha:start':f.fecha,'date:Fecha:is_datetime':0,Materia:f.materia,Tema:f.tema,Tipo:f.tipo,Aciertos:f.ok,Fallos:f.mal,Falladas:f.falladas,Acertadas:f.acertadas,Clave:f.clave}; if(f.bloque) p.Bloque=f.bloque;
+      return call('notion-create-pages',{parent:{type:'data_source_id',data_source_id:DR.slice(13)},pages:[{properties:p}]});
     }};
 }
 function porApp(h){
   const call=async o=>{const r=JSON.parse(await h.postMessage(JSON.stringify(o))); if(r.error) throw Object.assign(new Error(r.error),{code:r.error}); return r};
-  return {app:true,leer:(desde,hasta)=>call({op:'leer',desde,hasta}),escribir:(k,id,v)=>call({op:'escribir',dia:k,id:id||null,sesion:v.n>=META,...v}),ajustes:()=>call({op:'ajustes'}).catch(()=>{})};
+  return {app:true,leer:(desde,hasta)=>call({op:'leer',desde,hasta}),escribir:(k,id,v)=>call({op:'escribir',dia:k,id:id||null,sesion:v.n>=META,...v}),registrar:(f,rep)=>call({op:'registrar',rep,...f}),ajustes:()=>call({op:'ajustes'}).catch(()=>{})};
 }
 let ARC=null, arcT=0, arcVa=false, arcOtra=false, arcMsg='', arcCod='';
 function arcPinta(){ const e=$('arcEst'); if(!e) return; e.textContent=arcMsg; e.className='pl-s'+(arcCod?' mal':'');
   if(ARC&&ARC.app&&['token','http401','http404'].includes(arcCod)){ const b=document.createElement('button'); b.type='button'; b.className='linkbtn'; b.textContent='Conectar con Notion'; b.onclick=async()=>{await ARC.ajustes();arcSync()}; e.append(' ',b) }
   else if(ARC&&arcCod){ const b=document.createElement('button'); b.type='button'; b.className='linkbtn'; b.textContent='Reintentar'; b.onclick=()=>arcSync(); e.append(' ',b) } }
 const ARC_ERR={token:'Falta conectar con el Comeback Arc.',http401:'El token de Notion no vale.',http404:'Notion no deja ver el Registro diario.',server_not_connected:'Conecta Notion en Claude para guardar en el Comeback Arc.',consent_required:'Permite usar Notion para guardar en el Comeback Arc.'};
-function arcPronto(ms=15000){ if(!ARC) return; clearTimeout(arcT); arcT=setTimeout(arcSync,ms) }
+let arcCuando=0; /* si ya hay un guardado antes, no lo retrasa */
+function arcPronto(ms=15000){ if(!ARC) return; const t=Date.now()+ms; if(arcCuando&&arcCuando<=t&&arcCuando>Date.now()) return; clearTimeout(arcT); arcCuando=t; arcT=setTimeout(arcSync,ms) }
 async function arcSync(){
-  if(!ARC) return; if(arcVa){arcOtra=true;return} arcVa=true; clearTimeout(arcT); arcMsg='Guardando en el Comeback Arc…'; arcCod=''; arcPinta();
+  if(!ARC) return; if(arcVa){arcOtra=true;return} arcVa=true; clearTimeout(arcT); arcCuando=0; arcMsg='Guardando en el Comeback Arc…'; arcCod=''; arcPinta();
   try{
     const h=hoy(), env=()=>PROG._env||{}, l=lunes();
     const pend0=Object.keys(LOG()).filter(k=>LOG()[k]!==env()[k]&&k<=h).sort();
@@ -1102,6 +1108,7 @@ async function arcSync(){
     const tot=B.filter(b=>bDone(b.n)).length;
     for(const k of [...dias].sort()) await ARC.escribir(k,(r.dias[k]||{}).id,{n:log[k]||0,tot,copia:k===h?cp:null});
     PROG._env={...log}; guarda();
+    await mandaCola();
     if(!S&&antes!==cp) renderHome();
     arcMsg='Comeback Arc al día · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   }catch(e){ arcCod=String(e&&e.code||'error'); arcMsg=ARC_ERR[arcCod]||'No se ha podido guardar en el Comeback Arc. Tu progreso sigue aquí.' }
@@ -1114,6 +1121,27 @@ async function arcSync(){
   if(ARC) arcSync();
 })();
 document.addEventListener('visibilitychange',()=>{ if(ARC) document.hidden?arcSync():arcPronto(800) });
+
+/* ---------- Registro de aciertos y fallos (Notion · 📋 UNED · Respuestas) ---------- */
+/* Cuenta la primera respuesta a cada pregunta. Va a PROG._reg mientras juegas y a PROG._cola al terminar o salir */
+const DR='collection://440df27f-d25c-8179-99d4-000b063c1bf9';
+const llano=h=>{const d=new DOMParser().parseFromString(String(h),'text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim()};
+function apunta(it,ok,visto){
+  if(!PROG._reg){ const st=bStats(S.b); PROG._reg={k:Date.now().toString(36)+Math.random().toString(36).slice(2,6),f:hoy(),n:S.n,ui:unidadDe(S.n),t:S.nivel?'Test de nivel':st.ok===st.tot?'Repaso':'Bloque',ok:[],mal:[]} }
+  if(ok) PROG._reg.ok.push(it.id);
+  else PROG._reg.mal.push(it.t==='q'?{i:it.id,q:llano(it.q.q),m:llano(it.q.o[S.sel]),c:llano(it.q.o[it.q.c])}:{i:it.id,q:llano(it.title||'Ejercicio'),m:visto?'vio la solución':'',c:''});
+}
+function cerrarReg(){ const r=PROG._reg; if(!r) return; delete PROG._reg; if(r.ok.length+r.mal.length) PROG._cola=[...(PROG._cola||[]),r]; guarda(); arcPronto(1500) }
+/* Notion corta los textos largos: si no caben, se acortan los enunciados, nunca se quita un fallo */
+function falladas(mal){ const c=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s; let t='';
+  for(const n of [220,140,90,55,30,0]){ t=mal.map(x=>`[${x.i}]${n?` ${c(x.q,n)}`:''}${x.m?` → ${c(x.m,Math.max(12,n*.45|0))}`:''}${x.c?` | Era: ${c(x.c,Math.max(12,n*.45|0))}`:''}`).join('\n'); if(t.length<=1900) break }
+  return t.slice(0,1900) }
+function filaReg(r){ const u=UNITS[r.ui], b=B[r.n-1], niv=r.t==='Test de nivel';
+  return {sesion:niv?`Test de nivel · ${u.d}`:b.name,fecha:r.f,materia:u.d,tema:niv?'Todos':GROUPS[b.g].n,tipo:r.t,bloque:niv?null:r.n,ok:r.ok.length,mal:r.mal.length,falladas:falladas(r.mal),acertadas:r.ok.join(', ').slice(0,1900),clave:r.k} }
+async function mandaCola(){
+  while((PROG._cola||[]).length){ const r=PROG._cola[0], rep=!!r.x; r.x=1; guarda();
+    await ARC.registrar(filaReg(r),rep); PROG._cola=PROG._cola.filter(x=>x.k!==r.k); guarda() }
+}
 
 /* ---------- App de Mac ---------- */
 let INST=null;
@@ -1219,7 +1247,7 @@ function comprobar(it,c){
     os[it.q.c].classList.add('good'); if(!ok) os[S.sel].classList.add('bad');
     body=ok?(it.q.e?`<div class="exp">${it.q.e}</div>`:''):`<div><b>Respuesta correcta:</b> ${it.q.o[it.q.c]}</div>${it.q.e?`<div class="exp">${it.q.e}</div>`:''}`;
   } else { const r=S.ctl.check(); ok=r.ok; body=r.body }
-  if(first){S.answered++; if(ok) S.right++}
+  if(first){S.answered++; if(ok) S.right++; apunta(it,ok)}
   if(S.nivel&&it.g){ (S.res[it.g]=S.res[it.g]||[]).push(ok); if(!ok){ S.queue=S.queue.filter((x,i)=>i<=S.pos||x.g!==it.g); S.total=S.queue.length } }
   if(ok){
     setStatus(it,'ok'); S.phase='done'; S.xp+=10;
@@ -1243,7 +1271,7 @@ function comprobar(it,c){
 }
 function verSolucion(it,c){
   if(S.phase==='done'||!S.ctl) return;
-  const body=S.ctl.sol(); S.tried.add(it.id); S.phase='done'; setStatus(it,'sol');
+  const body=S.ctl.sol(); if(!S.tried.has(it.id)) apunta(it,false,true); S.tried.add(it.id); S.phase='done'; setStatus(it,'sol');
   haptic('light'); coach('calc','Mira cómo queda y fíjate en el porqué.');
   showSheet('neu','Así se resuelve',body,[['Continuar','main',next]]);
 }
@@ -1266,6 +1294,7 @@ function confetti(){
   document.body.appendChild(box); setTimeout(()=>box.remove(),3600);
 }
 function finishBlock(){
+  cerrarReg();
   if(S.nivel) return finishNivel();
   pbar.style.width='100%';
   if(bDone(S.n)&&!S.contado){ S.contado=1; if(!hoyB().includes(S.n)){ PROG._dia={d:hoy(),b:[...hoyB(),S.n],n:hoyN()+1}; PROG._log={...LOG(),[hoy()]:Math.max(hoyN(),LOG()[hoy()]||0)} } guarda(); arcSync() }
@@ -1303,7 +1332,7 @@ $('bookBtn').onclick=()=>openTheory(); overlay.onclick=closeTheory;
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTheory() });
 
 /* ---------- Rutas ---------- */
-function route(){ closeTheory(); hideSheet(); const m=/^#b(\d{1,3})$/.exec(location.hash);
+function route(){ cerrarReg(); closeTheory(); hideSheet(); const m=/^#b(\d{1,3})$/.exec(location.hash);
   const nv=/^#n(\d)$/.exec(location.hash); if(nv&&+nv[1]<UNITS.length){ startNivel(+nv[1]) } else if(m){ PROG._mat=unidadDe(+m[1]); startBlock(Math.min(B.length,Math.max(1,+m[1]))) } else { S=null; show(VHOME); renderHome() } }
 window.addEventListener('hashchange',route);
 route();
