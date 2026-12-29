@@ -1,6 +1,6 @@
 # Método de estudio
 
-Referencia para decidir cómo enseña, pregunta y repasa Don Arturo. Resume y adapta la skill [dager-method](https://github.com/Vuadens/dager-method) de Vuadens (v1.1.0, MIT), leída el 26 de diciembre de 2026. Esa skill parte de los vídeos de [Dot Dager](https://www.youtube.com/@DotDager) y de investigación sobre aprendizaje. No es un proyecto oficial de Dager.
+Referencia para decidir cómo enseña, pregunta y repasa Don Ricardo. Resume y adapta la skill [dager-method](https://github.com/Vuadens/dager-method) de Vuadens (v1.1.0, MIT), leída el 26 de diciembre de 2026. Esa skill parte de los vídeos de [Dot Dager](https://www.youtube.com/@DotDager) y de investigación sobre aprendizaje. No es un proyecto oficial de Dager.
 
 Esto es conocimiento, no una lista de tareas: nada de lo que pone en «Ideas» está hecho ni decidido.
 
