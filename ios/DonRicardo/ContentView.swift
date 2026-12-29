@@ -6,7 +6,7 @@ struct ContentView: View {
     @StateObject private var ajustes = Ajustes.shared
 
     var body: some View {
-        ArturoWebView()
+        RicardoWebView()
             .ignoresSafeArea()
             .background(Color.white)
             .preferredColorScheme(.light) // siempre en claro: la mascota está pensada para fondo blanco
@@ -17,7 +17,7 @@ struct ContentView: View {
 /// Clave en UserDefaults donde se guarda una copia del progreso.
 private let claveProgreso = "progreso"
 
-struct ArturoWebView: UIViewRepresentable {
+struct RicardoWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinador { Coordinador() }
 
     func makeUIView(context: Context) -> WKWebView {

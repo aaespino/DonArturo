@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>UNED +25 con Don Arturo</title>
-<meta name="claude:search" content="App de estudio tipo Duolingo para la prueba de acceso a la UNED para mayores de 25. Se avanza por un camino de bloques con preguntas tipo test, XP, racha y teoría de cada tema, guiado por Don Arturo, un basset hound mascota. Cubre comentario de texto, lengua castellana, inglés, matemáticas e informática, con un plan por fases hasta el examen. En el ordenador se ve a dos columnas.">
+<title>UNED +25 con Don Ricardo</title>
+<meta name="claude:search" content="App de estudio tipo Duolingo para la prueba de acceso a la UNED para mayores de 25. Se avanza por un camino de bloques con preguntas tipo test, XP, racha y teoría de cada tema, guiado por Don Ricardo, un basset hound mascota. Cubre comentario de texto, lengua castellana, inglés, matemáticas e informática, con un plan por fases hasta el examen. En el ordenador se ve a dos columnas.">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false,ready(){MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>{document.querySelectorAll('#stage,#shBody,#thBody').forEach(e=>tset(e))})}}};</script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 
@@ -818,9 +818,9 @@ function Escribe(it,c){
 function Info(it,c){ c.querySelector('.ex-body').innerHTML=it.html; return null }
 const R={calc:Calc,clasifica:Clasifica,escribe:Escribe,info:Info};
 
-/* ---------- Don Arturo, la mascota ---------- */
+/* ---------- Don Ricardo, la mascota ---------- */
 const FRASES=[
-  '¡Hola! Soy <b>Don Arturo</b>. Vamos a por el acceso a la UNED, sin prisa pero sin pausa.',
+  '¡Hola! Soy <b>Don Ricardo</b>. Vamos a por el acceso a la UNED, sin prisa pero sin pausa.',
   'Con un <b>5</b> de media ya estamos dentro. Pero vamos a por más.',
   'Mates: desde septiembre de 2025 «Ninguna de las anteriores» es la buena <b>1 de cada 3</b> veces. Si tu cuenta no sale, márcala sin miedo.',
   'Mates: aunque falles resta 0,30, contestar al azar <b>compensa</b>. Si descartas una, más todavía.',
@@ -833,7 +833,7 @@ const MOOD_POSE={idle:['hola'],happy:['acierto'],cheer:['acierto'],sad:['neutral
 const MOOD_ANIM={idle:'idle',think:'idle',read:'idle',calc:'idle',sleep:'idle',wink:'idle',happy:'happy',streak:'happy',pass:'happy',cheer:'cheer',sad:'sad'};
 function mascota(mood='idle',size=96){
   const pose=pick(MOOD_POSE[mood]||['hola']);
-  return `<span class="curi m-${MOOD_ANIM[mood]||'idle'}" data-pose="${pose}" style="--s:${size}px" role="img" aria-label="Don Arturo, el basset hound"><i class="sd-sh"></i><span class="sd-all"><img src="${POSE[pose]}" alt="" draggable="false"></span></span>`;
+  return `<span class="curi m-${MOOD_ANIM[mood]||'idle'}" data-pose="${pose}" style="--s:${size}px" role="img" aria-label="Don Ricardo, el basset hound"><i class="sd-sh"></i><span class="sd-all"><img src="${POSE[pose]}" alt="" draggable="false"></span></span>`;
 }
 function ponPose(sp,mood){ if(!sp) return; const pose=pick(MOOD_POSE[mood]||['hola']); sp.dataset.pose=pose; sp.querySelector('img').src=POSE[pose];
   sp.classList.remove('m-idle','m-happy','m-cheer','m-sad','m-poke'); void sp.offsetWidth; sp.classList.add('m-'+(MOOD_ANIM[mood]||'idle')) }
