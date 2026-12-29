@@ -5,11 +5,11 @@ import WebKit
 /// App de Mac. No lleva la página dentro: lee `index.html` de tu copia del repo,
 /// así que un `git pull` basta para actualizarla. La compila e instala `mac/instalar.sh`.
 @main
-struct DonArturoMac: App {
+struct DonRicardoMac: App {
     @NSApplicationDelegateAdaptor(Delegado.self) private var delegado
 
     var body: some Scene {
-        Window("Don Arturo", id: "principal") {
+        Window("Don Ricardo", id: "principal") {
             VistaMac()
         }
         .defaultSize(width: 1160, height: 820)
@@ -43,7 +43,7 @@ struct VistaMac: View {
 enum Repo {
     static let ruta = URL(fileURLWithPath: Bundle.main.object(forInfoDictionaryKey: "RutaRepo") as? String ?? "/")
     static let pagina = ruta.appendingPathComponent("index.html")
-    static let formulas = ruta.appendingPathComponent("ios/DonArturo/tex-svg.js")
+    static let formulas = ruta.appendingPathComponent("ios/DonRicardo/tex-svg.js")
 
     static func fecha() -> Date? {
         (try? FileManager.default.attributesOfItem(atPath: pagina.path))?[.modificationDate] as? Date

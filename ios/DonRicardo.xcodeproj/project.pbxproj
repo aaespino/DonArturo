@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		D0A2B2C3D4E5F60000000001 /* DonArturo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DonArturo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0A2B2C3D4E5F60000000001 /* DonRicardo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DonRicardo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		D0A2B2C3D4E5F60000000002 /* DonArturo */ = {
+		D0A2B2C3D4E5F60000000002 /* DonRicardo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = DonArturo;
+			path = DonRicardo;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,7 +32,7 @@
 		D0A2B2C3D4E5F60000000004 = {
 			isa = PBXGroup;
 			children = (
-				D0A2B2C3D4E5F60000000002 /* DonArturo */,
+				D0A2B2C3D4E5F60000000002 /* DonRicardo */,
 				D0A2B2C3D4E5F60000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,7 +40,7 @@
 		D0A2B2C3D4E5F60000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				D0A2B2C3D4E5F60000000001 /* DonArturo.app */,
+				D0A2B2C3D4E5F60000000001 /* DonRicardo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +48,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D0A2B2C3D4E5F60000000006 /* DonArturo */ = {
+		D0A2B2C3D4E5F60000000006 /* DonRicardo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D0A2B2C3D4E5F6000000000B /* Build configuration list for PBXNativeTarget "DonArturo" */;
+			buildConfigurationList = D0A2B2C3D4E5F6000000000B /* Build configuration list for PBXNativeTarget "DonRicardo" */;
 			buildPhases = (
 				D0A2B2C3D4E5F60000000007 /* Sources */,
 				D0A2B2C3D4E5F60000000003 /* Frameworks */,
@@ -61,13 +61,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				D0A2B2C3D4E5F60000000002 /* DonArturo */,
+				D0A2B2C3D4E5F60000000002 /* DonRicardo */,
 			);
-			name = DonArturo;
+			name = DonRicardo;
 			packageProductDependencies = (
 			);
-			productName = DonArturo;
-			productReference = D0A2B2C3D4E5F60000000001 /* DonArturo.app */;
+			productName = DonRicardo;
+			productReference = D0A2B2C3D4E5F60000000001 /* DonRicardo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -85,7 +85,7 @@
 					};
 				};
 			};
-			buildConfigurationList = D0A2B2C3D4E5F6000000000A /* Build configuration list for PBXProject "DonArturo" */;
+			buildConfigurationList = D0A2B2C3D4E5F6000000000A /* Build configuration list for PBXProject "DonRicardo" */;
 			developmentRegion = es;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -99,7 +99,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D0A2B2C3D4E5F60000000006 /* DonArturo */,
+				D0A2B2C3D4E5F60000000006 /* DonRicardo */,
 			);
 		};
 /* End PBXProject section */
@@ -195,7 +195,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Don Arturo";
+				INFOPLIST_KEY_CFBundleDisplayName = "Don Ricardo";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -226,7 +226,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Don Arturo";
+				INFOPLIST_KEY_CFBundleDisplayName = "Don Ricardo";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -249,7 +249,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		D0A2B2C3D4E5F6000000000A /* Build configuration list for PBXProject "DonArturo" */ = {
+		D0A2B2C3D4E5F6000000000A /* Build configuration list for PBXProject "DonRicardo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D0A2B2C3D4E5F6000000000C /* Debug */,
@@ -258,7 +258,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D0A2B2C3D4E5F6000000000B /* Build configuration list for PBXNativeTarget "DonArturo" */ = {
+		D0A2B2C3D4E5F6000000000B /* Build configuration list for PBXNativeTarget "DonRicardo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D0A2B2C3D4E5F6000000000E /* Debug */,

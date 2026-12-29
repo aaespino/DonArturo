@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D0A2B2C3D4E5F60000000006"
-               BuildableName = "DonArturo.app"
-               BlueprintName = "DonArturo"
-               ReferencedContainer = "container:DonArturo.xcodeproj">
+               BuildableName = "DonRicardo.app"
+               BlueprintName = "DonRicardo"
+               ReferencedContainer = "container:DonRicardo.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -43,9 +43,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D0A2B2C3D4E5F60000000006"
-            BuildableName = "DonArturo.app"
-            BlueprintName = "DonArturo"
-            ReferencedContainer = "container:DonArturo.xcodeproj">
+            BuildableName = "DonRicardo.app"
+            BlueprintName = "DonRicardo"
+            ReferencedContainer = "container:DonRicardo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -60,9 +60,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D0A2B2C3D4E5F60000000006"
-            BuildableName = "DonArturo.app"
-            BlueprintName = "DonArturo"
-            ReferencedContainer = "container:DonArturo.xcodeproj">
+            BuildableName = "DonRicardo.app"
+            BlueprintName = "DonRicardo"
+            ReferencedContainer = "container:DonRicardo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
