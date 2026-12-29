@@ -1131,7 +1131,7 @@ const llano=h=>{const d=new DOMParser().parseFromString(String(h),'text/html');r
 function apunta(it,ok,visto){
   if(!PROG._reg){ const st=bStats(S.b); PROG._reg={k:Date.now().toString(36)+Math.random().toString(36).slice(2,6),f:hoy(),n:S.n,ui:unidadDe(S.n),t:S.nivel?'Test de nivel':st.ok===st.tot?'Repaso':'Bloque',ok:[],mal:[]} }
   if(ok) PROG._reg.ok.push(it.id);
-  else PROG._reg.mal.push(it.t==='q'?{i:it.id,q:llano(it.q.q),m:llano(it.q.o[S.sel]),c:llano(it.q.o[it.q.c])}:{i:it.id,q:llano(it.title||'Ejercicio'),m:visto?'vio la solución':'',c:''});
+  else PROG._reg.mal.push(it.t==='q'?{i:it.id,q:llano(it.q.q),m:S.sel==null?'no lo sé':llano(it.q.o[S.sel]),c:llano(it.q.o[it.q.c])}:{i:it.id,q:llano(it.title||'Ejercicio'),m:visto?'vio la solución':'',c:''});
 }
 function cerrarReg(){ const r=PROG._reg; if(!r) return; delete PROG._reg; if(r.ok.length+r.mal.length) PROG._cola=[...(PROG._cola||[]),r]; guarda(); arcPronto(1500) }
 /* Notion corta los textos largos: si no caben, se acortan los enunciados, nunca se quita un fallo */
@@ -1213,15 +1213,15 @@ function renderItem(){
     c.innerHTML=`<div class="ex-h"><div class="tags"><span class="tag">${esc(it.title)}</span>${it.q.r?`<span class="tag real">★ ${esc(it.q.r)}</span>`:''}</div>${cx}<h4 class="qh">${it.q.q}</h4></div><div class="ex-body"><div class="opts">${it.q.o.map((o,k)=>`<button class="opt" type="button" data-k="${k}"><span class="k">${String.fromCharCode(97+k)}</span><span class="ot">${o}</span></button>`).join('')}</div></div>`;
     stage.appendChild(c);
     c.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{ if(S.phase!=='answer')return; c.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===o)); S.sel=+o.dataset.k; SND.tap(); haptic('light'); $('bCheck').disabled=false; coach('wink',null,900) });
-    bottomBtns([['bCheck','Comprobar','',true]]);
+    bottomBtns(S.nivel?[['bNs','No lo sé','alt'],['bCheck','Comprobar','',true]]:[['bCheck','Comprobar','',true]]);
   } else {
     c=card(it,it.title); stage.appendChild(c); S.ctl=R[it.t](it,c);
     if(it.t==='info') bottomBtns([['bNext','Continuar']]);
     else bottomBtns([['bSol','Solución','alt'],['bCheck','Comprobar']]);
   }
   ponCoach(it,c); tset(c);
-  const bc=$('bCheck'), bs=$('bSol'), bn=$('bNext');
-  if(bn) bn.onclick=next; if(bs) bs.onclick=()=>verSolucion(it,c); if(bc) bc.onclick=()=>comprobar(it,c);
+  const bc=$('bCheck'), bs=$('bSol'), bn=$('bNext'), bx=$('bNs');
+  if(bn) bn.onclick=next; if(bs) bs.onclick=()=>verSolucion(it,c); if(bc) bc.onclick=()=>comprobar(it,c); if(bx) bx.onclick=()=>noLoSe(it,c);
   window.scrollTo(0,0);
 }
 const COACH={
@@ -1250,7 +1250,7 @@ function comprobar(it,c){
     body=ok?(it.q.e?`<div class="exp">${it.q.e}</div>`:''):`<div><b>Respuesta correcta:</b> ${it.q.o[it.q.c]}</div>${it.q.e?`<div class="exp">${it.q.e}</div>`:''}`;
   } else { const r=S.ctl.check(); ok=r.ok; body=r.body }
   if(first){S.answered++; if(ok) S.right++; apunta(it,ok)}
-  if(S.nivel&&it.g){ (S.res[it.g]=S.res[it.g]||[]).push(ok); if(!ok){ S.queue=S.queue.filter((x,i)=>i<=S.pos||x.g!==it.g); S.total=S.queue.length } }
+  if(S.nivel) anotaNivel(it,ok);
   if(ok){
     setStatus(it,'ok'); S.phase='done'; S.xp+=10;
     c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
@@ -1270,6 +1270,15 @@ function comprobar(it,c){
       showSheet('bad','Revisa esto',body,[['Ver solución','alt',()=>{hideSheet();verSolucion(it,c)}],['Reintentar','main',()=>{hideSheet();haptic('light');coach(S.coachMood,'¡Venga, otra vez! Tú puedes con esto.')}]]);
     }
   }
+}
+/* Test de nivel: con un fallo o un «No lo sé», el tema queda a practicar y no se pregunta más de él */
+function anotaNivel(it,ok){ if(!it.g) return; (S.res[it.g]=S.res[it.g]||[]).push(ok); if(!ok){ S.queue=S.queue.filter((x,i)=>i<=S.pos||x.g!==it.g); S.total=S.queue.length } }
+function noLoSe(it,c){
+  if(S.phase!=='answer') return;
+  S.sel=null; S.phase='done'; S.tried.add(it.id); S.answered++; apunta(it,false); anotaNivel(it,false);
+  const os=c.querySelectorAll('.opt'); os.forEach(o=>o.classList.remove('sel')); c.querySelector('.opts').classList.add('locked'); os[it.q.c].classList.add('good');
+  SND.tap(); haptic('light'); coach('calc','Apuntado. Este tema lo practicamos en el camino.');
+  showSheet('neu','Sin problema, para eso es el test',`<div><b>Respuesta correcta:</b> ${it.q.o[it.q.c]}</div>${it.q.e?`<div class="exp">${it.q.e}</div>`:''}`,[['Continuar','main',next]]);
 }
 function verSolucion(it,c){
   if(S.phase==='done'||!S.ctl) return;
